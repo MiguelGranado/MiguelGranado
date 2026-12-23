@@ -64,8 +64,8 @@ def fetch() -> dict:
 
 def cell_colours(p: dict) -> list[str]:
     if p["dark"]:
-        return ["#1E2638", "#7C2D12", "#C2410C", "#EA580C", "#FE702D"]
-    return ["#E9EDF3", "#FED7AA", "#FDBA74", "#FB923C", "#EA580C"]
+        return ["#1C1C1C", "#5A2408", "#9C3A0C", "#D9561B", "#FE702D"]
+    return ["#ECECEC", "#FFD3BD", "#FFAE85", "#FE8A50", "#E4571A"]
 
 
 def snake_path(targets: list[tuple[int, int]], start: tuple[int, int]) -> tuple[list[tuple[int, int]], dict]:

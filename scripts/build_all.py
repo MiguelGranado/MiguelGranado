@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate every SVG in assets/ (hero, contact, about, expertise, services, credentials).
+"""Regenerate every SVG in assets/ used by the README (hero, path, code, systems, badges, links).
 Standard library only — run from anywhere:
 
     python3 scripts/build_all.py
@@ -16,6 +16,4 @@ import sys
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hero")
 sys.path.insert(0, HERE)
-for name in ("build_hero", "build_contact", "build_about", "build_expertise", "build_services",
-             "build_credentials"):
-    runpy.run_path(os.path.join(HERE, f"{name}.py"), run_name="__main__")
+runpy.run_path(os.path.join(HERE, "build_profile.py"), run_name="__main__")

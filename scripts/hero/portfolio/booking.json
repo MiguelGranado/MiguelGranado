@@ -1,0 +1,58 @@
+[
+ {
+  "mark": "</>",
+  "name": "HTML, CSS",
+  "file": "form.html",
+  "out": "200 OK  4.1 kB",
+  "does": "Draws the form",
+  "code": "<form class=\"booking\" action=\"/api/bookings\">\n  <label>Day <input type=\"date\" name=\"day\"></label>\n  <label>Time <input type=\"time\" name=\"time\"></label>\n  <label>People <input type=\"number\" min=\"1\"></label>\n  <button>Book a table</button>\n</form>\n<style>\n  .booking { display: grid; gap: 1rem }\n</style>"
+ },
+ {
+  "mark": "TS",
+  "name": "TypeScript",
+  "file": "booking.ts",
+  "out": "check(booking)  \"ok\"",
+  "does": "Checks the data",
+  "code": "type Booking = {\n  day: string;\n  time: string;\n  people: number;\n};\n\nexport function check(b: Booking) {\n  if (b.people > 12) return \"call us\";\n  return isOpen(b.day, b.time) ? \"ok\" : \"closed\";\n}"
+ },
+ {
+  "mark": "JS",
+  "name": "JavaScript",
+  "file": "server.js",
+  "out": "{ id: 128, status: \"confirmed\" }",
+  "does": "Receives the request",
+  "code": "app.post(\"/api/bookings\", async (req, reply) => {\n  const booking = req.body;\n  if (check(booking) !== \"ok\") {\n    return reply.code(409).send({ status: \"full\" });\n  }\n  const id = await save(booking);\n  await notify(\"kitchen\", booking);\n  return { id, status: \"confirmed\" };\n});"
+ },
+ {
+  "mark": "SQL",
+  "name": "SQL",
+  "file": "bookings.sql",
+  "out": "id 128  (1 row)",
+  "does": "Saves it if there is room",
+  "code": "insert into bookings (day, time, people)\nselect '2027-01-15', '20:30', 4\nwhere (\n  select coalesce(sum(people), 0)\n  from bookings\n  where day = '2027-01-15'\n    and time = '20:30'\n) + 4 <= 40\nreturning id;"
+ },
+ {
+  "mark": "Py",
+  "name": "Python",
+  "file": "report.py",
+  "out": "Friday 212   Saturday 268",
+  "does": "Counts the covers",
+  "code": "import pandas as pd\n\nb = pd.read_sql(\"select * from bookings\", db)\nb[\"weekday\"] = pd.to_datetime(b[\"day\"]).dt.day_name()\n\ncovers = b.groupby(\"weekday\")[\"people\"].sum()\nprint(covers.sort_values())"
+ },
+ {
+  "mark": "PHP",
+  "name": "PHP",
+  "file": "functions.php",
+  "out": "9 free tables",
+  "does": "Shows it in WordPress",
+  "code": "add_shortcode('free_tables', function () {\n  $res = wp_remote_get(API_URL . '/tables');\n  $free = intval(wp_remote_retrieve_body($res));\n\n  return '<p>' . $free . ' free tables</p>';\n});"
+ },
+ {
+  "mark": "$_",
+  "name": "Bash, Docker",
+  "file": "deploy.sh",
+  "out": "web  healthy",
+  "does": "Puts it all online",
+  "code": "npm test || exit 1\n\npg_dump bookings | gzip > backup.sql.gz\ndocker compose build web\ndocker compose up -d web\n\ncurl -fsS https://example.com/health"
+ }
+]

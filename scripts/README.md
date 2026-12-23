@@ -1,30 +1,27 @@
 # How this profile is built
 
-Every visual block of the profile README is a generated SVG that follows one design
-system (`scripts/hero/design.py`: palette, fonts, window chrome, helpers).
+The profile follows the look of [miguel.ulamander.com](https://miguel.ulamander.com/): black,
+white and orange, the same lettering, photo, drawings and texts (`scripts/hero/portfolio/`).
 
 | Block | Generator | Output |
 |---|---|---|
-| Hero | `scripts/hero/build_hero.py` | `assets/hero-{dark,light}[-mobile].svg` |
-| Contact buttons | `scripts/hero/build_contact.py` | `assets/contact-{portfolio,linkedin,email}-{dark,light}.svg` |
-| About | `scripts/hero/build_about.py` | `assets/about-{dark,light}[-mobile].svg` |
-| Expertise (6 pillars) | `scripts/hero/build_expertise.py` | `assets/expertise-{dark,light}[-mobile].svg` |
-| Services + method | `scripts/hero/build_services.py` | `assets/services-{dark,light}[-mobile].svg` |
-| Credentials | `scripts/hero/build_credentials.py` | `assets/credentials-{dark,light}[-mobile].svg` |
-| Projects | `.github/scripts/generate_projects.py` (CI) | `projects` branch: `projects[-light][-mobile].svg` |
-| Contribution activity + snake (retired from the README in #82) | `scripts/hero/build_activity.py` (not run by CI; provides `fetch()` to the skyline) | — |
-| Contribution skyline (heat map → 3D) | `scripts/hero/build_skyline.py` (CI, hourly, GitHub GraphQL) | `output` branch: `skyline-{dark,light}[-mobile].svg` |
-| GitHub achievements (with tiers) | `scripts/hero/build_achievements.py` (CI, hourly, read from the profile) | `output` branch: `achievements-{dark,light}[-mobile].svg` |
+| Hero, path, code, systems, badges, buttons | `scripts/hero/build_profile.py` | `assets/{hero,path,code,systems,badges}-{dark,light}[-mobile].svg`, `assets/link-*.svg` |
+| GitHub activity in 3D | `scripts/hero/build_skyline.py` (CI, hourly, GitHub GraphQL) | `output` branch: `skyline-{dark,light}[-mobile].svg` |
+
+Not shown in the profile any more: the about, expertise, services, credentials, contact,
+projects and achievements panels.
 
 ```bash
-python3 scripts/build_all.py                      # hero, contact, about, expertise, services, credentials
-python3 .github/scripts/refresh_languages.py      # real language bytes -> projects.json (needs gh auth)
+python3 scripts/build_all.py
 ```
+
+When a figure or a system changes on the portfolio, change it in `build_profile.py` too.
+Fonts: Montserrat and Manrope, SIL Open Font License 1.1.
 
 Rules:
 
-- **Real data only.** Language splits come from the GitHub API (`refresh_languages.py`);
-  credentials are listed only when a public record exists.
+- **Real data only.** Figures and systems are the ones published on the portfolio; the
+  activity comes from the GitHub API.
 - **Desktop + mobile, dark + light.** Desktop canvases are 960 wide, mobile 480 wide.
   Each panel is written twice inside links ending in `#gh-dark-mode-only` /
   `#gh-light-mode-only` (GitHub hides the one that doesn't match the visitor's theme);

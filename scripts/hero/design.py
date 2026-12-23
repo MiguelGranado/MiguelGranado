@@ -27,7 +27,8 @@ ACCENT, SOFT, SKY, GREEN = "#fe702d", "#fbbf24", "#38BDF8", "#22C55E"
 # to the mobile files below 1100 px viewport (narrow laptops/tablets too).
 DESK_W, DESK_X = 960, 48
 MOB_W, MOB_X = 480, 24
-SANS = "ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+SANS = "Manrope,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif"
+DISPLAY = "Montserrat,ui-sans-serif,system-ui,sans-serif"
 MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -41,22 +42,22 @@ def palette(theme: str) -> dict:
     return {
         "dark": dark,
         "s": "D" if dark else "L",
-        "outer": "#070B14" if dark else "#FFFFFF",
-        "panel_a": "#121A2B" if dark else "#FFF8F2",
-        "panel_b": "#0B1220" if dark else "#F1F5F9",
-        "bar": "#0A1020" if dark else "#EEF2FF",
-        "heading": "#F8FAFC" if dark else "#0F172A",
-        "body": "#A8B3C7" if dark else "#475569",
-        "muted": "#64748B",
-        "box": "#1A2336" if dark else "#FFFFFF",
-        "box_stroke": "rgba(254,112,45,0.30)" if dark else "rgba(234,88,12,0.28)",
-        "quote_bg": "#17213A" if dark else "#FFF4EC",
-        "pill_bg": "#243049" if dark else "#FFE8D6",
-        "pill_tx": "#FDE68A" if dark else "#9A3412",
-        "cred_bg": "rgba(254,112,45,0.14)" if dark else "rgba(234,88,12,0.10)",
-        "cred_stroke": "rgba(254,112,45,0.45)" if dark else "rgba(234,88,12,0.35)",
-        "tag_tx": "#FDBA74" if dark else "#9A3412",
-        "ring_bg": "rgba(148,163,184,0.18)" if dark else "rgba(100,116,139,0.20)",
+        "outer": "#000000" if dark else "#FFFFFF",
+        "panel_a": "#000000" if dark else "#FFFFFF",
+        "panel_b": "#000000" if dark else "#FFFFFF",
+        "bar": "#0E0E0E" if dark else "#F6F6F6",
+        "heading": "#FFFFFF" if dark else "#111111",
+        "body": "#D0D0D0" if dark else "#333333",
+        "muted": "#A6A6A6" if dark else "#5C5C5C",
+        "box": "#0E0E0E" if dark else "#F6F6F6",
+        "box_stroke": "#2A2A2A" if dark else "#DCDCDC",
+        "quote_bg": "#0E0E0E" if dark else "#F6F6F6",
+        "pill_bg": "#1A1A1A" if dark else "#F1F1F1",
+        "pill_tx": "#FFFFFF" if dark else "#111111",
+        "cred_bg": "#0E0E0E" if dark else "#F6F6F6",
+        "cred_stroke": "#2A2A2A" if dark else "#DCDCDC",
+        "tag_tx": "#D0D0D0" if dark else "#333333",
+        "ring_bg": "#2A2A2A" if dark else "#DCDCDC",
         "accent_tx": ACCENT if dark else "#C2410C",
     }
 
@@ -93,9 +94,20 @@ def asset(*parts: str) -> str:
 
 def b64_file(path: str) -> str:
     ext = os.path.splitext(path)[1].lower().lstrip(".")
-    mime = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg"}.get(ext, "image/png")
+    mime = {"png": "image/png", "svg": "image/svg+xml", "jpg": "image/jpeg", "webp": "image/webp"}.get(ext, "image/png")
     with open(path, "rb") as f:
         return f"data:{mime};base64," + base64.b64encode(f.read()).decode()
+
+
+def font_css(display: bool = True) -> str:
+    """The portfolio's typefaces, embedded: an SVG shown by <img> can't load files."""
+    faces = [("Manrope", "400 800", "manrope-normal.woff2")] + ([("Montserrat", "400 900", "montserrat-normal.woff2")] if display else [])
+    out = ""
+    for fam, weights, name in faces:
+        with open(asset("portfolio", name), "rb") as f:
+            data = base64.b64encode(f.read()).decode()
+        out += f"@font-face{{font-family:{fam};font-weight:{weights};src:url(data:font/woff2;base64,{data}) format('woff2')}}"
+    return out
 
 
 def image(path: str, x: float, y: float, w: float, h: float) -> str:
@@ -149,37 +161,14 @@ def section_label(x: float, y: float, text: str, p: dict) -> str:
 
 def window(W: int, H: int, p: dict, title: str, body: str, *, chrome: bool = True,
            glow=("85%", "15%"), label: str = "Miguel Granados") -> str:
-    """Full SVG document: rounded panel, gradient + glow, optional terminal bar."""
-    s = p["s"] + str(W)
-    bar = ""
-    if chrome:
-        bar = f'''<rect x="2" y="2" width="{W - 4}" height="42" fill="{p['bar']}" fill-opacity="0.85"/>
-<circle cx="28" cy="23" r="5" fill="#FF5F56"/>
-<circle cx="48" cy="23" r="5" fill="#FFBD2E"/>
-<circle cx="68" cy="23" r="5" fill="#27C93F"/>
-<text x="{W / 2:.0f}" y="27" text-anchor="middle" font-size="12" font-family="{MONO}" fill="{p['muted']}">{esc(title)}</text>'''
+    """Full SVG document: one plain panel, black or white, like the portfolio."""
+    edge = "" if p["dark"] else f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1}" rx="13.5" fill="none" stroke="{p["box_stroke"]}"/>'
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 {W} {H}" width="{W}" height="{H}" preserveAspectRatio="xMidYMid meet" font-family="{SANS}" role="img" aria-label="{esc(label)}">
-<defs>
-<linearGradient id="bg{s}" x1="0" y1="0" x2="1" y2="1">
-  <stop offset="0" stop-color="{p['panel_a']}"/><stop offset="1" stop-color="{p['panel_b']}"/>
-</linearGradient>
-<radialGradient id="glow{s}" cx="{glow[0]}" cy="{glow[1]}" r="50%">
-  <stop offset="0" stop-color="{ACCENT}" stop-opacity="{0.22 if p['dark'] else 0.14}"/><stop offset="1" stop-color="{ACCENT}" stop-opacity="0"/>
-</radialGradient>
-<linearGradient id="rule{s}" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="{ACCENT}"/><stop offset="0.6" stop-color="{SOFT}"/><stop offset="1" stop-color="{SOFT}" stop-opacity="0.15"/>
-</linearGradient>
-<clipPath id="win{s}"><rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="18"/></clipPath>
-</defs>
-<rect x="2" y="2" width="{W - 4}" height="{H - 4}" rx="18" fill="{p['outer']}"/>
-<g clip-path="url(#win{s})">
-<rect x="2" y="2" width="{W - 4}" height="{H - 4}" fill="url(#bg{s})"/>
-<rect x="2" y="2" width="{W - 4}" height="{H - 4}" fill="url(#glow{s})"/>
-{bar}
+<style>{font_css()}</style>
+<rect width="{W}" height="{H}" rx="14" fill="{p['outer']}"/>
 {body}
-</g>
-<rect x="2.5" y="2.5" width="{W - 5}" height="{H - 5}" rx="17.5" fill="none" stroke="{p['box_stroke']}" stroke-opacity="0.6"/>
+{edge}
 </svg>
 '''
 

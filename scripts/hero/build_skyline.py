@@ -33,8 +33,8 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_activity import LEVELS, LOGIN, MONTHS, cell_colours, fetch  # noqa: E402
-from design import (DESK_W, DESK_X, MOB_W, MOB_X, MONO, esc, palette,  # noqa: E402
-                    section_label, text_w, window, write_validated)
+from design import (DESK_W, DESK_X, DISPLAY, MOB_W, MOB_X, MONO, esc, palette,  # noqa: E402
+                    text_w, window, write_validated)
 
 YAW = math.radians(24)          # camera turn: shallow, so the year reads left → right
 ELEV = math.radians(36)         # camera height above the floor
@@ -163,12 +163,11 @@ def build(cal: dict, theme: str, mobile: bool = False) -> str:
     peak = max((d["contributionCount"] for _, d in cells), default=0)
     st = stats(cal)
 
-    out = [section_label(X, 80 if mobile else 86, "CONTRIBUTION SKYLINE", p),
-           f'<text x="{X}" y="{112 if mobile else 120}" font-size="{21 if mobile else 24}" font-weight="800" '
-           f'fill="{p["heading"]}">{esc("The last year in 3D" if mobile else "The last year, folded into a skyline")}</text>',
-           f'<text x="{X}" y="{136 if mobile else 146}" font-size="13" fill="{p["muted"]}">'
-           f'{esc("Live from GitHub · last 26 weeks · refreshed hourly" if mobile else "The real heat map rises into 3D and settles back · live from the GitHub API, refreshed every hour")}</text>']
-    Y0 = 160 if mobile else 172
+    out = [f'<text x="{X}" y="{50 if mobile else 54}" font-size="{25 if mobile else 28}" font-weight="800" letter-spacing="-.8" font-family="{DISPLAY}" '
+           f'fill="{p["heading"]}">{esc("The last year in 3D" if mobile else "The last year, built like a city")}</text>',
+           f'<text x="{X}" y="{76 if mobile else 80}" font-size="{14 if mobile else 14.5}" fill="{p["muted"]}">'
+           f'{esc("My last 26 weeks on GitHub, updated every hour" if mobile else "My real activity on GitHub, updated every hour")}</text>']
+    Y0 = 100 if mobile else 106
 
     # ---- flat heat map geometry
     label_w = 0 if mobile else 34
@@ -192,6 +191,9 @@ def build(cal: dict, theme: str, mobile: bool = False) -> str:
     ix = X + (CW - (max(xs) - min(xs))) / 2 - min(xs)
     iy = Y0 + 4 - min(ys)
     iso_bottom = iy + max(ys)
+    # the panel is as tall as the 3D city needs: centre the flat map in that room
+    spare = max(0.0, iso_bottom - (fy0 + 7 * step) - (10 if mobile else 80))
+    fy0 += spare * (0.5 if mobile else 0.45)
 
     def to_screen(x: float, y: float, z: float = 0.0) -> tuple[float, float]:
         sx, sy = iso(x, y, z)
@@ -276,7 +278,7 @@ def build(cal: dict, theme: str, mobile: bool = False) -> str:
         out_stats = "\n".join(stats_svg)
         H = sy + 74 + 64
     else:
-        sy = flat_bottom + 44
+        sy = max(flat_bottom + 44, iso_bottom - 36)
         row = "".join(stat_block(X + j * (CW / 4), sy, s, p, 26) for j, s in enumerate(st))
         css.append(fade("crn", [(RISE0 + RISE + 500, SETTLE0 - 100)]))
         css.append(f".cr{{opacity:0;animation:crn {LOOP}ms infinite}}")
