@@ -10,7 +10,7 @@ done with CSS animations that GitHub does play inside <img>:
   2. the whole grid tilts into an isometric floor (one shared transform)
   3. each day rises into a bar, in a wave from the oldest week to the newest
   4. hold, then the bars settle and the floor tilts back flat — and loop
-     (10 s; quick eased moves and a small spring on the rise).
+     (15 s; quick eased moves and a small spring on the rise).
 
 Safe-animation rule: every element's base style is the flat heat map, so a
 paused or unsupported animation still shows the true calendar. Bar heights
@@ -43,10 +43,10 @@ MAX_BAR = 5.6                   # tallest bar, in cell units
 
 # Timeline (ms). One loop: flat → tilt → rise → hold → settle → untilt → flat.
 # Short holds and quick, eased moves so it reads as one fluid motion.
-LOOP = 10000
-TILT0, TILT1 = 900, 1700
-RISE0, RISE, WAVE, DAY_WAVE = 1600, 600, 900, 100
-SETTLE0, SETTLE = 6100, 420
+LOOP = 15000
+TILT0, TILT1 = 500, 1300
+RISE0, RISE, WAVE, DAY_WAVE = 1200, 600, 900, 100
+SETTLE0, SETTLE = 11800, 420
 UNTILT0 = SETTLE0 + WAVE + DAY_WAVE + SETTLE
 UNTILT1 = UNTILT0 + 800
 IN_OUT = "cubic-bezier(.65,0,.35,1)"

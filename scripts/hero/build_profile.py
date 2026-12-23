@@ -142,9 +142,9 @@ def hero(theme, mobile=False) -> str:
 
 
 # ------------------------------------------------------------------ path
-STOPS = [("2019", "I start coding", "Code, networks, support"), ("2021", "I found Ulamander", "On-site work for companies"),
-         ("2023", "I move to Italy", "I run the company from here"), ("2024", "I go back to studying", "Software, AI, cloud, security"),
-         ("Today", "Seven systems running", "Web, AI, automation, servers")]
+STOPS = [("2019", "I start coding", "Programming, networks and support"), ("2021", "I found Ulamander", "On-site work for local companies"),
+         ("2023", "I move to Italy", "I run the company from here"), ("2024", "I go back to studying", "Software, AI, cloud and security"),
+         ("Today", "Seven systems running", "Web, AI, automation and servers")]
 
 
 def path(theme, mobile=False) -> str:
@@ -154,7 +154,7 @@ def path(theme, mobile=False) -> str:
         g = 196
         xs = None
     else:
-        W, H, X = 960, 372, 48
+        W, H, X = 960, 396, 48
         g = 262
     k = .36 if mobile else .5
     kx, ky = (.42, .29) if mobile else (.6, .42)
@@ -175,7 +175,8 @@ def path(theme, mobile=False) -> str:
         css = css.replace("VAR", str(xs[-1] - xs[0] + 40))
         ground = f'<path d="M{xs[0]} {g}H{W - X}" stroke="{p["line"]}" stroke-width="2"/><path d="M{xs[0]} {g}H{xs[-1]}" stroke="{O}" stroke-width="2"/>'
         body = "".join(f'<circle cx="{x + 6}" cy="{g}" r="6" fill="{O}"/>' + T(x, g + 40, a, 20, p["acc"], 800, disp=True)
-                       + T(x, g + 63, b, 14.5, p["fg"], 700) + T(x, g + 83, c, 12, p["mut"]) for x, (a, b, c) in zip(xs, STOPS))
+                       + T(x, g + 64, b, 15, p["fg"], 700)
+                       + "".join(T(x, g + 87 + j * 19, l, 13.5, p["mut"]) for j, l in enumerate(wrap(c, 20))) for x, (a, b, c) in zip(xs, STOPS))
         body += f'<circle class="tr" cx="{xs[0] + 6}" cy="{g}" r="4" fill="{p["fg"]}"/>'
     return doc(W, H, p, "From Peru to Italy, writing code: 2019, 2021, 2023, 2024 and today", left + right + ground + head + body, css)
 
@@ -190,6 +191,14 @@ def code_lines(x, y, code, size, lh, p) -> str:
     return "".join(out)
 
 
+LOGOS = ["html5", "typescript", "javascript", "postgresql", "python", "php", "docker"]
+
+
+def logo(i, x, y, size) -> str:
+    u = b64_file(os.path.join(PF, "lang", LOGOS[i] + ".svg"))
+    return f'<image href="{u}" xlink:href="{u}" x="{x:g}" y="{y:g}" width="{size}" height="{size}"/>'
+
+
 def code(theme, mobile=False) -> str:
     p = pal(theme)
     L = json.load(open(os.path.join(PF, "booking.json")))
@@ -200,12 +209,12 @@ def code(theme, mobile=False) -> str:
         wy, wh = 176, 300
         head = T(X, 50, "Seven languages", 26, p["fg"], 800, disp=True) + T(X, 80, "for a single booking", 26, p["fg"], 800, disp=True)
         rail = "".join(f'<rect x="{X + i * 62}" y="150" width="54" height="4" rx="2" fill="{p["off"]}"/><rect class="c{i}" x="{X + i * 62}" y="150" width="54" height="4" rx="2" fill="{O}"/>' for i in range(n))
-        rows = "".join(f'<g class="c{i}">{T(X, 130, l["name"], 18, p["fg"], 800)}{T(W - X, 130, l["does"], 15, p["mut"], 500, a="end")}</g>' for i, l in enumerate(L))
+        rows = "".join(f'<g class="c{i}">{logo(i, X, 114, 21)}{T(X + 32, 130, l["name"], 18, p["fg"], 800)}{T(W - X, 130, l["does"], 15, p["mut"], 500, a="end")}</g>' for i, l in enumerate(L))
         wx, ww, fs, lh, tx = X, W - 2 * X, 12, 21, X + 18
     else:
         W, H, X = 960, 456, 48
         wy, wh = 88, 328
-        wx, ww, fs, lh, tx = 420, 492, 13, 22, 442
+        wx, ww, fs, lh, tx = 432, 480, 13, 22, 454
         head = T(X, 54, "Seven languages for a single booking", 28, p["fg"], 800, disp=True)
         rh = wh / n
         rail = f'<path d="M{X} {wy}V{wy + wh}" stroke="{p["line"]}" stroke-width="2"/>'
@@ -213,8 +222,8 @@ def code(theme, mobile=False) -> str:
         for i, l in enumerate(L):
             y = wy + i * rh + rh / 2
             rows += (f'<path class="c{i}" d="M{X} {wy + i * rh:.1f}v{rh:.1f}" stroke="{O}" stroke-width="3"/>'
-                     + T(X + 24, y + 5, l["name"], 16, p["mut"], 700) + f'<g class="c{i}">{T(X + 24, y + 5, l["name"], 16, p["fg"], 700)}</g>'
-                     + T(X + 168, y + 5, l["does"], 14, p["mut"], 500))
+                     + logo(i, X + 20, y - 11, 22) + T(X + 56, y + 5, l["name"], 16, p["mut"], 700) + f'<g class="c{i}">{T(X + 56, y + 5, l["name"], 16, p["fg"], 700)}</g>'
+                     + T(X + 180, y + 5, l["does"], 14, p["mut"], 500))
     win = f'<rect x="{wx}" y="{wy}" width="{ww}" height="{wh}" rx="12" fill="{p["card"]}" stroke="{p["line"]}"/><path d="M{wx} {wy + 40}H{wx + ww}M{wx} {wy + wh - 46}H{wx + ww}" stroke="{p["line"]}"/>'
     panes = "".join(f'<g class="c{i}">{T(tx, wy + 26, l["file"], 13, p["mut"], mono=True)}{code_lines(tx, wy + 68, l["code"], fs, lh if len(l["code"].splitlines()) < 10 else lh - 2, p)}'
                     f'{T(tx, wy + wh - 18, "→ " + l["out"].replace("  ", " "), 13.5, p["acc"], 600, mono=True)}</g>' for i, l in enumerate(L))
@@ -255,7 +264,7 @@ def systems(theme, mobile=False) -> str:
             grip = "".join(f'<path d="M{x + 20 + j * 9} {y + 38}v34" stroke="{p["off"]}" stroke-width="3" stroke-linecap="round"/>' for j in range(4))
             grip += f'<circle class="l{i}" cx="{x + 22}" cy="{y + 22}" r="4" fill="{O}"/><circle cx="{x + 35}" cy="{y + 22}" r="4" fill="{p["off"]}"/>'
         tx = x + 68
-        lines = wrap(d, 46 if mobile else 48)[:2]
+        lines = next(w for w in (wrap(d, n) for n in range(22, 60)) if len(w) <= 2)
         two = len(lines) == 2
         body = T(tx, y + (30 if two else 38), n, 16.5, p["fg"], 800)
         body += "".join(T(tx, y + (52 if two else 62) + j * 19, l, 13.5, p["mut"]) for j, l in enumerate(lines))
@@ -263,6 +272,54 @@ def systems(theme, mobile=False) -> str:
             body += T(x + tw - 16, y + (30 if two else 38), h, 11.5, p["acc"] if free else p["mut"], mono=True, a="end")
         out.append(frame + grip + body)
     return doc(W, H, p, "Seven systems running and one free slot: " + ", ".join(s[0] for s in SYSTEMS[:7]), head + "".join(out), css)
+
+
+# ------------------------------------------------------------------ cipher
+# Each cipher text is the real AES-256 output (openssl enc -aes-256-cbc -pbkdf2) of the card beside it.
+CARDS = [("Invoice 0142", ["Web shop and booking", "1,240.00 EUR", "Due 15 January"],
+          "U2FsdGVkX195sWkTVpB+JOPf16HX0DlcC3f5TIt6Y55Qf9Dcskwk9Z3z5jYsftCrCgaZVMhKkX5xVmYIhRIEqTkcvepCT0qSZNROZeE+4wU="),
+         ("Message", ["Hi Ana, the kitchen", "opens at 19:30", "on Friday"],
+          "U2FsdGVkX1+OPMlnnY//QDVP6DvI23mJ51VaNitBCIBzb9vPmp6nCAqJhcZkEfkEDDRUDWx0br8X4bSqlsZy0yp84rXJyGv9QCBniyIRpWs="),
+         ("Password", ["Office router", "Rotate every", "90 days"],
+          "U2FsdGVkX1/POT/YCB4zAc+CiZTSBWmwOYL+c0T3NpVl75m0WFsI8D1/mHe++BzwQJzKQIXgYxEP2HInZEeCcg=="),
+         ("Contract", ["Signed by both", "parties", "Term 12 months"],
+          "U2FsdGVkX18bsgTuFdhmmj8oZWyvsYdkz/RXtZMmFgX1aCdu3ximUI8CrAwKjNt6BpRGvhDmZoLM7JTywk4b3Q==")]
+
+
+def cipher(theme, mobile=False) -> str:
+    p = pal(theme)
+    W, H, X = (480, 366, 24) if mobile else (960, 346, 48)
+    cw, ch, gap = (212, 150, 20) if mobile else (252, 164, 24)
+    y0 = 172 if mobile else 132
+    line = W / 2
+    pitch, n = cw + gap, len(CARDS)
+    plain, enc = [], []
+    for k in range(-n - 3, 3):          # enough cards on the left for a loop without gaps
+        name, rows, secret = CARDS[k % n]
+        x = k * pitch + line - cw / 2
+        if x > W + 1:
+            continue
+        box = lambda st, fill: f'<rect x="{x + .75:g}" y="{y0 + .75}" width="{cw - 1.5}" height="{ch - 1.5}" rx="12" fill="{fill}" stroke="{st}" stroke-width="1.5"/>'
+        plain.append(box(p["line"], p["card"]) + T(x + 20, y0 + 38, name, 18, p["fg"], 800)
+                     + "".join(T(x + 20, y0 + 70 + j * 25, l, 15, p["code"], 500) for j, l in enumerate(rows)))
+        per, rowh = (21, 21) if mobile else (24, 21)
+        chunks = [secret[a:a + per] for a in range(0, len(secret), per)][:6 if not mobile else 5]
+        enc.append(box(O, "#1a0b04" if p["d"] else "#fff4ee")
+                   + "".join(T(x + 20, y0 + 36 + j * rowh, l, 14, p["acc"], 500, mono=True) for j, l in enumerate(chunks)))
+    css = (f"@keyframes mv{{from{{transform:translateX(0)}}to{{transform:translateX({n * pitch}px)}}}}.mv{{animation:mv {n * 4.5:g}s linear infinite}}"
+           "@keyframes sc{50%{opacity:.45}}.sc{animation:sc 1.6s ease-in-out infinite}")
+    if mobile:
+        head = (T(X, 48, "Goes in readable,", 25, p["fg"], 800, disp=True) + T(X, 78, "comes out encrypted", 25, p["acc"], 800, disp=True)
+                + T(X, 112, "Documents, messages and passwords,", 14.5, p["mut"]) + T(X, 133, "in private managers such as Baúl.", 14.5, p["mut"]))
+    else:
+        head = (f'<text x="{X}" y="54" font-size="28" font-weight="800" letter-spacing="-.84" font-family="{DISPLAY}" fill="{p["fg"]}">Goes in readable, <tspan fill="{p["acc"]}">comes out encrypted</tspan></text>'
+                + T(X, 84, "I build private managers such as Baúl, and apps that protect documents, messages and passwords.", 15, p["mut"]))
+    a, b = y0 - 18, y0 + ch + 18
+    body = (f'<defs><clipPath id="in"><rect width="{line}" height="{H}"/></clipPath><clipPath id="out"><rect x="{line}" width="{line}" height="{H}"/></clipPath>'
+            f'<linearGradient id="bm" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="{O}" stop-opacity="0"/><stop offset="1" stop-color="{O}" stop-opacity=".45"/></linearGradient></defs>'
+            f'<g clip-path="url(#in)"><g class="mv">{"".join(plain)}</g></g><g clip-path="url(#out)"><g class="mv">{"".join(enc)}</g></g>'
+            f'<rect class="sc" x="{line - 46}" y="{a}" width="46" height="{b - a}" fill="url(#bm)"/><path d="M{line} {a}V{b}" stroke="{O}" stroke-width="3" stroke-linecap="round"/>')
+    return doc(W, H, p, "Goes in readable, comes out encrypted: documents, messages and passwords cross a scanner line and turn into AES-256 text", head + body, css)
 
 
 # ------------------------------------------------------------------ badges
@@ -323,7 +380,7 @@ def link(theme, text, w, main) -> str:
 
 if __name__ == "__main__":
     for th in ("dark", "light"):
-        for name, fn in (("hero", hero), ("path", path), ("code", code), ("systems", systems), ("badges", badges)):
+        for name, fn in (("hero", hero), ("path", path), ("code", code), ("systems", systems), ("cipher", cipher), ("badges", badges)):
             write_validated(os.path.join(ASSETS, f"{name}-{th}.svg"), fn(th))
             write_validated(os.path.join(ASSETS, f"{name}-{th}-mobile.svg"), fn(th, True))
         for name, text, w, main in LINKS:

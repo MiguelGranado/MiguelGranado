@@ -5,7 +5,7 @@ white and orange, the same lettering, photo, drawings and texts (`scripts/hero/p
 
 | Block | Generator | Output |
 |---|---|---|
-| Hero, path, code, systems, badges, buttons | `scripts/hero/build_profile.py` | `assets/{hero,path,code,systems,badges}-{dark,light}[-mobile].svg`, `assets/link-*.svg` |
+| Hero, path, code, systems, cipher, badges, buttons | `scripts/hero/build_profile.py` | `assets/{hero,path,code,systems,cipher,badges}-{dark,light}[-mobile].svg`, `assets/link-*.svg` |
 | GitHub activity in 3D | `scripts/hero/build_skyline.py` (CI, hourly, GitHub GraphQL) | `output` branch: `skyline-{dark,light}[-mobile].svg` |
 
 Not shown in the profile any more: the about, expertise, services, credentials, contact,
