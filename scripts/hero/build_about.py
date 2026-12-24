@@ -49,7 +49,7 @@ DELIVER = [
     ("Security-first mindset", "Azure/Sentinel, Fortinet, DNS/SPF/DKIM and operational hardening on the stack."),
     ("One end-to-end owner", "From idea to deploy (UI, API, cloud, mail, tunnel) without splitting the project."),
 ]
-FOOTER = "Turin, Italy — remote & on-site · reply within 24 hours"
+FOOTER = "Italy — remote & on-site · reply within 24 hours"
 
 # Type scale per layout. Mobile is rendered at ~0.75x, so its sizes are larger.
 DESKTOP = dict(W=DESK_W, X=DESK_X, head=24, intro=15.5, quote=17, quote_sub=15, big=26, stat=13,

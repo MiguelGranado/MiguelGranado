@@ -10,7 +10,7 @@ from design import (ACCENT, DESK_W, DESK_X, MOB_W, MOB_X, esc, icon, image, asse
 
 NAME = "Miguel Granados"
 ROLE = "Founder & CEO, Ulamander · AI Development Technician · Full Stack"
-TAGLINE = "I turn complex processes into intelligent AI-driven systems · Turin, Italy"
+TAGLINE = "I turn complex processes into intelligent AI-driven systems · Italy"
 FOOTER = "Live in production: company website · SaaS app · real estate CRM · lead funnel · security-first"
 
 # Real languages/frameworks + the automation layer. (name, icon, brand colour)
@@ -134,7 +134,7 @@ def build_mobile(theme: str) -> str:
 <text x="{X}" y="132" font-size="38" font-weight="800" fill="url(#name{p["s"]}{W})">{esc(NAME)}</text>
 <text x="{X}" y="162" font-size="16" fill="{p["body"]}">{esc("Founder & CEO, Ulamander")}</text>
 <text x="{X}" y="185" font-size="16" fill="{p["body"]}">{esc("AI Development Technician · Full Stack")}</text>
-<text x="{X}" y="208" font-size="14" fill="{p["muted"]}">{esc("Turin, Italy · remote & on-site")}</text>
+<text x="{X}" y="208" font-size="14" fill="{p["muted"]}">{esc("Italy · remote & on-site")}</text>
 <rect x="{X}" y="224" width="{W - 2 * X}" height="2" rx="1" fill="url(#{rule_id(p, W)})"/>
 {rows}'''
     return window(W, 408, p, "miguel@ulamander", body)
