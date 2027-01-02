@@ -75,7 +75,7 @@ def cycle(name: str, i: int, n: int, step: float) -> str:
 # ------------------------------------------------------------------ hero
 ASK = ["What about your warehouse?", "What about your bookings?", "What about your deliveries?", "What about your shop?"]
 FACTS = [("500+", "clients and companies"), ("80+", "projects completed"), ("1000+", "automations built"),
-         ("2000+", "hours of work saved"), ("99", "badges and certifications")]
+         ("2000+", "hours of work saved"), ("154", "badges and certifications")]
 
 
 def lettering(x, y, size, gap, p) -> tuple[str, float, float]:
@@ -323,10 +323,13 @@ def cipher(theme, mobile=False) -> str:
 
 
 # ------------------------------------------------------------------ badges
-ISSUERS = [("Microsoft Learn", "microsoft.svg", 67), ("Anthropic", "anthropic.webp", 19), ("Google", "google.svg", 10),
-           ("Fortinet", "fortinet.svg", 2), ("Oracle", "oracle-o.svg", 1)]
-MAIN = [("Oracle", "OCI 2025 Certified", "Foundations Associate"), ("Fortinet", "Certified Associate", "Cybersecurity, NSE 3"),
-        ("Fortinet", "Certified Fundamentals", "Cybersecurity")]
+ISSUERS = [("Microsoft Learn", "microsoft.svg", 68), ("IBM SkillsBuild", "ibm.svg", 28), ("Anthropic", "anthropic.webp", 19),
+           ("Databricks", "databricks.svg", 17), ("Google", "google.svg", 10), ("Fortinet", "fortinet.svg", 9),
+           ("Oracle", "oracle-o.svg", 2), ("Hugging Face", "huggingface.svg", 1)]
+TOTAL = sum(c for _, _, c in ISSUERS)
+BADGES_ALT = f"{TOTAL} badges and certifications: " + ", ".join(f"{n} {c}" for n, _, c in ISSUERS)
+MAIN = [("Oracle", "OCI 2026 Certified", "AI Foundations Associate"), ("Databricks", "Platform Architect", "AWS, Azure and Google Cloud"),
+        ("Fortinet", "Certified Associate", "Cybersecurity")]
 
 
 def hexagon(cx, cy, r) -> str:
@@ -337,32 +340,32 @@ def hexagon(cx, cy, r) -> str:
 def badges(theme, mobile=False) -> str:
     p = pal(theme)
     W, X = (480, 24) if mobile else (960, 48)
-    head = T(X, 50 if mobile else 54, "99 badges and certifications", 25 if mobile else 28, p["fg"], 800, disp=True)
+    head = T(X, 50 if mobile else 54, f"{TOTAL} badges and certifications", 25 if mobile else 28, p["fg"], 800, disp=True)
     out, y, n = [], 96 if mobile else 104, 0
     for i, (name, logo, c) in enumerate(ISSUERS):
         f = b64_file(os.path.join(PF, logo))
-        tint = ' filter="url(#inv)"' if p["d"] and name == "Anthropic" else ""
+        tint = ' filter="url(#inv)"' if p["d"] and name in ("Anthropic", "IBM SkillsBuild") else ""
         out.append(f'<image href="{f}" xlink:href="{f}" x="{X}" y="{y - 11}" width="22" height="22"{tint}/>' + T(X + 34, y + 5, name, 16, p["fg"], 700)
                    + T(W - X, y + 7, str(c), 21, p["acc"], 800, disp=True, a="end"))
         if mobile:
             per, r, px, x0, yy = 34, 5.4, 12.8, X + 5, y + 30
         else:
-            per, r, px, x0, yy = 67, 4.3, 9.6, 232, y
+            per, r, px, x0, yy = 68, 4.3, 9.46, 232, y
         d = "".join(hexagon(x0 + (j % per) * px, yy + (j // per) * 14, r) for j in range(c))
         out.append(f'<path class="h{i}" d="{d}" fill="{O}"/>')
         y += (50 + 14 * ((c - 1) // per + 1)) if mobile else 40
-    css = "@keyframes hx{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}" + "".join(f".h{i}{{animation:hx {.5 + 1.2 * c / 67:.2f}s {.2 + i * .25:.2f}s ease-out backwards}}" for i, (_, _, c) in enumerate(ISSUERS))
+    css = "@keyframes hx{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}" + "".join(f".h{i}{{animation:hx {.5 + 1.2 * c / 68:.2f}s {.2 + i * .25:.2f}s ease-out backwards}}" for i, (_, _, c) in enumerate(ISSUERS))
     y += 0 if mobile else 4
     out.append(f'<path d="M{X} {y - 14}H{W - X}" stroke="{p["line"]}"/>')
     for j, (who, a, b) in enumerate(MAIN):
         if mobile:
             yy = y + 18 + j * 50
-            out.append(T(X, yy, who, 15, p["acc"], 700) + T(X + 84, yy, a, 15, p["fg"], 700) + T(X + 84, yy + 20, b, 14, p["mut"]))
+            out.append(T(X, yy, who, 15, p["acc"], 700) + T(X + 100, yy, a, 15, p["fg"], 700) + T(X + 100, yy + 20, b, 14, p["mut"]))
         else:
             x = X + j * 300
             out.append(T(x, y + 22, who, 14, p["acc"], 700) + T(x, y + 45, a, 16.5, p["fg"], 700) + T(x, y + 66, b, 14.5, p["mut"]))
     H = y + (164 if mobile else 100)
-    return doc(W, H, p, "99 badges and certifications: Microsoft Learn 67, Anthropic 19, Google 10, Fortinet 2, Oracle 1", '<defs><filter id="inv" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter></defs>' + head + "".join(out), css)
+    return doc(W, H, p, BADGES_ALT, '<defs><filter id="inv" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/></filter></defs>' + head + "".join(out), css)
 
 
 # ------------------------------------------------------------------ links
